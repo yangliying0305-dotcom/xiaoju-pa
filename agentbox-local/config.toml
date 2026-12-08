@@ -1,0 +1,44 @@
+# 实例声明，只放 ${占位符}，真实值在 env 文件里。挂到 /agent/config.toml。
+# agentbox-serve 的键名不带下划线（workdir、permissionmode……）。
+
+[server]
+http = ":8080"
+publicurl = "http://127.0.0.1:8080"
+token = "${API_TOKEN}"
+
+[log]
+level = "info"
+format = "json"
+output = "stdout"
+
+[agent]
+name = "consultant-assistant"
+description = "顾问助理：本地试跑，模拟数据"
+workdir = "${WORK_DIR}"
+binary = "claude"
+# 文件只读；客户卡、业务数据、给顾问的消息都通过 MCP 工具（customer-card / biz / drafts）。
+# Agent(one-customer)：只许派“盯一位客户”这一种子任务（定义在 claude/.claude/agents/one-customer.md），别的子任务类型不放行。
+permissionmode = "default"
+allowedtools = ["Read", "Glob", "Grep", "Skill", "Agent(one-customer)", "mcp__customer-card__list_my_customers",
+  "mcp__customer-card__read_customer_card", "mcp__customer-card__read_customer_cards",
+  "mcp__customer-card__screen_customers", "mcp__customer-card__update_customer_card",
+  "mcp__customer-card__card_history", "mcp__drafts__submit_draft", "mcp__drafts__list_drafts",
+  "mcp__biz__read_chat_archive", "mcp__biz__read_crm", "mcp__biz__read_intel",
+  "mcp__biz__read_lookup_dictionary", "mcp__biz__browse_apartment_site", "mcp__biz__read_room_sheet",
+  "mcp__biz__read_room_watch", "mcp__biz__read_personal_memory", "mcp__biz__read_decision_log",
+  "mcp__biz__read_brief_queue", "mcp__biz__update_room_watch", "mcp__biz__update_personal_memory",
+  "mcp__biz__propose_region_memory", "mcp__biz__submit_room_snapshot", "mcp__biz__suggest_crm_status",
+  "mcp__biz__schedule_followup", "mcp__biz__send_to_consultant", "mcp__biz__log_decision"]
+maxconcurrency = 2
+maxbudgetusd = 5.0
+timeoutseconds = 900
+
+[[agent.skills]]
+id = "morning_brief"
+name = "早报"
+description = "按顾问名下客户出今天的早报"
+tags = ["brief"]
+
+[a2a]
+maxhops = 3
+peers = []

@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>顾问助理 · 演示</title>
+<style>
+:root{--blue:#2A7CF6;--blue-bg:#E8F1FF;--me:#CDE4FF;--bg:#F3F4F6;--panel:#fff;--line:#E6E8EC;--ink:#1D2129;--ink2:#4E5969;--ink3:#8A919F;
+  --ok:#0E9F6E;--ok-bg:#E6F6F0;--warn:#C97A00;--warn-bg:#FFF4DE;--bad:#D93026;--bad-bg:#FDECEA}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif;color:var(--ink);background:#DDE1E7;display:flex;flex-direction:column}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+/* 演示控制条：不属于企微界面 */
+.demo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:6px 12px;background:#1F2430;color:#C9CED8;font-size:12.5px}
+.demo b{color:#fff;font-weight:600}
+.demo select,.demo button{background:#2C3342;border:1px solid #3A4254;color:#E5E8EE;border-radius:6px;padding:3px 9px}
+.demo select{max-width:230px}
+.demo button:hover{background:#384055}
+.demo button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.demo .seg{display:inline-flex;border:1px solid #3A4254;border-radius:6px;overflow:hidden}
+.demo .seg button{border:0;border-radius:0}
+.demo .sp{flex:1}
+.demo .st{padding:2px 9px;border-radius:999px;background:#2C3342}
+.demo .st.run{background:var(--blue);color:#fff}.demo .st.bad{background:var(--bad);color:#fff}
+.demo a{color:#9DB8E8}
+.demo .play{background:#F5A524;border-color:#F5A524;color:#1F2430;font-weight:600}
+/* 企微样式主体 */
+.app{flex:1;min-height:0;display:grid;grid-template-columns:56px 264px minmax(360px,1fr) 320px;background:var(--panel);margin:10px;border-radius:10px;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+.app.noside{grid-template-columns:56px 264px minmax(360px,1fr)}
+[hidden]{display:none!important}
+.rail{background:#2B3445;display:flex;flex-direction:column;align-items:center;gap:16px;padding:14px 0}
+.rail .ico{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:#93A0B8;font-size:12px}
+.rail .ico.on{background:#3B4760;color:#fff}
+.av{width:38px;height:38px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:600;flex:none;font-size:15px}
+.av.s{width:32px;height:32px;font-size:13px;border-radius:7px}
+.list{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:#F7F8FA}
+.search{margin:12px;padding:6px 10px;border-radius:6px;background:#ECEEF2;color:var(--ink3);font-size:12.5px}
+.convs{flex:1;overflow:auto}
+.conv{display:flex;gap:10px;padding:10px 12px;cursor:pointer;align-items:center}
+.conv:hover{background:#EEF0F4}.conv.on{background:#E2E8F3}
+.conv .m{flex:1;min-width:0}
+.conv .n{display:flex;justify-content:space-between;gap:6px}
+.conv .n b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv .n span{font-size:11.5px;color:var(--ink3);flex:none}
+.conv .p{font-size:12.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;display:flex;gap:4px;align-items:center}
+.conv .p i{font-style:normal;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--bad);flex:none}
+.num{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;display:inline-grid;place-items:center;flex:none}
+.tag{font-size:11px;padding:0 6px;border-radius:4px;flex:none;line-height:18px;display:inline-block}
+.t-blue{background:var(--blue-bg);color:var(--blue)}.t-ok{background:var(--ok-bg);color:var(--ok)}.t-warn{background:var(--warn-bg);color:var(--warn)}.t-bad{background:var(--bad-bg);color:var(--bad)}.t-mute{background:#ECEEF2;color:var(--ink2)}
+.more{font-size:12px;color:var(--ink3);padding:10px 14px}
+/* 聊天 */
+.chat{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--bg)}
+.chat header{padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:10px}
+.chat header b{font-size:15.5px;font-weight:600;white-space:nowrap}
+.chat header span{font-size:12.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msgs{flex:1;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;align-items:flex-start;max-width:100%}
+.row.me{flex-direction:row-reverse}
+.bub{max-width:min(560px,78%);padding:9px 12px;border-radius:8px;background:var(--panel);white-space:pre-wrap;word-break:break-word;box-shadow:0 1px 1px rgba(0,0,0,.04)}
+.row.me .bub{background:var(--me)}
+.col2{max-width:min(560px,78%);display:flex;flex-direction:column}
+.col2 .bub{max-width:100%}
+.row.me .col2{align-items:flex-end}
+.who{font-size:11.5px;color:var(--ink3);margin-bottom:2px}
+.sys{align-self:center;font-size:12px;color:var(--ink3);background:#E7E9EE;border-radius:999px;padding:3px 12px;max-width:92%;text-align:center}
+.sys.link{cursor:pointer}.sys.link:hover{background:#DADDE4}
+.sys b{color:var(--bad);font-weight:600}
+.time{align-self:center;font-size:11.5px;color:var(--ink3)}
+.cardmsg{max-width:min(560px,82%);background:var(--panel);border-radius:10px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.cardmsg .hd{padding:8px 12px;font-size:12.5px;font-weight:600;display:flex;gap:8px;align-items:center}
+.cardmsg.alert .hd{background:var(--bad-bg);color:var(--bad)}.cardmsg.brief .hd{background:var(--blue-bg);color:var(--blue)}
+.cardmsg .bd{padding:10px 12px}
+.cardmsg .ti{font-weight:600;margin-bottom:4px}
+.clip{white-space:pre-wrap;color:var(--ink2);max-height:4.6em;overflow:hidden}
+.clip.open{max-height:none}
+.cardmsg.brief .clip{max-height:15em}
+.cardmsg.brief .clip.open{max-height:none}
+.lnk{color:var(--blue);font-size:12.5px;cursor:pointer;background:none;border:0;padding:4px 0 0}
+.cardmsg .ft{border-top:1px solid var(--line);padding:8px 12px;display:flex;gap:8px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:4px 12px}
+.btn:hover{background:#F2F3F5}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}.btn.pri:hover{filter:brightness(1.07)}
+.typing{display:inline-flex;gap:8px;align-items:center;color:var(--ink2)}
+.dots{display:inline-flex;gap:3px}.dots i{width:6px;height:6px;border-radius:50%;background:#A8B0BF;animation:bl 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes bl{0%,80%,100%{opacity:.3}40%{opacity:1}}
+.tips{display:flex;gap:6px;padding:8px 14px 0;overflow:auto;background:var(--panel);border-top:1px solid var(--line)}
+.tip{flex:none;font-size:12.5px;border:1px solid var(--line);background:#F7F8FA;border-radius:999px;padding:3px 11px;max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tip:hover{border-color:var(--blue);color:var(--blue)}
+.input{background:var(--panel);padding:8px 14px 12px}
+.input.solo{border-top:1px solid var(--line)}
+.input .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:var(--ink3);margin-bottom:6px;min-height:22px}
+.input .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.input .seg button{border:0;background:var(--panel);padding:2px 10px;font-size:12.5px}
+.input .seg button.on{background:var(--blue);color:#fff}
+.input .rowi{display:flex;gap:8px}
+.input textarea{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:56px;resize:none}
+.input textarea:focus{outline:2px solid var(--blue-bg);border-color:var(--blue)}
+/* 侧边栏 */
+.side{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+.side>h3{margin:0;padding:12px 14px;font-size:14px;font-weight:600;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.side .sc{flex:1;overflow:auto;padding:4px 14px 16px}
+.sec{margin-top:14px}
+.sec>h4{margin:0 0 6px;font-size:12.5px;color:var(--ink3);font-weight:600;display:flex;gap:6px;align-items:center}
+.box{border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.box.draft{border-color:#BBD4FB;background:#F6FAFF}
+.box.bad{border-color:#F3B9B4;background:var(--bad-bg)}
+.box .tx{white-space:pre-wrap}
+.box .acts{display:flex;gap:8px;margin-top:8px;align-items:center}
+details>summary{cursor:pointer;color:var(--ink3);font-size:12.5px;margin-top:6px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:13px;margin:0}
+.kv dt{color:var(--ink3);white-space:nowrap}.kv dd{margin:0}
+.kv .q{font-size:12px;color:var(--ink3)}
+.kv .new{background:#FFF6D6;border-radius:3px;padding:0 3px}
+.hint{font-size:12.5px;color:var(--ink3)}
+.empty{color:var(--ink3);text-align:center;padding:24px 8px;font-size:13px}
+/* 幕后抽屉 */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,92vw);background:var(--panel);box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(105%);transition:transform .2s;display:flex;flex-direction:column;z-index:20}
+.drawer.on{transform:none}
+.drawer header{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.drawer header b{font-size:15px}
+.drawer .sc{flex:1;overflow:auto;padding:4px 16px 20px}
+.evt{border:1px solid var(--line);border-radius:10px;margin-top:12px;overflow:hidden}
+.evt.hi{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-bg)}
+.evt .eh{padding:8px 12px;background:#F7F8FA;font-size:12.5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.evt .eb{padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+.steps{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.step{font-size:12px;background:#ECEEF2;border-radius:5px;padding:1px 7px;color:var(--ink2)}
+.step.w{background:var(--blue-bg);color:var(--blue)}.step.e{background:var(--bad-bg);color:var(--bad)}
+.ar{color:#B5BBC7;font-size:11px}
+.lab{font-size:12px;color:var(--ink3);font-weight:600;margin-bottom:3px}
+.ln{font-size:13px;color:var(--ink2)}.ln b{color:var(--ink);font-weight:600}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1F2430;color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:80vw}
+.toast.on{opacity:.95}
+@media (max-width:1180px){.app{grid-template-columns:56px 220px minmax(300px,1fr) 280px}.app.noside{grid-template-columns:56px 220px minmax(300px,1fr)}}
+</style>
+</head>
+<body>
+<div class="demo">
+  <b>演示控制</b><span>模拟数据，不会真的发给任何人</span>
+  <select id="scn" title="换一份数据"></select><button id="reset">重新开始</button><button id="play" class="play" hidden></button>
+  <span>时间 <b id="clock">—</b></span>
+  <button data-add="60">+1 小时</button><button data-to="22:40">今晚 22:40</button><button data-to="next0830">明早 08:30</button>
+  <button id="tick" title="到早报时间会出早报（要等几分钟）；助理自己定的跟进到点了会叫醒它；勿扰结束后放出压着的提醒">定时器看一眼</button>
+  <span>打扰档位</span><span class="seg" id="level"><button data-v="安静">安静</button><button data-v="标准">标准</button><button data-v="积极">积极</button></span>
+  <span class="sp"></span><span class="st" id="status">连接中</span>
+  <button id="backBtn" title="它读了什么、守门拦了什么、为什么推或不推">幕后</button><a href="/detail" target="_blank" rel="noopener">详细版</a>
+</div>
+<div class="app" id="app">
+  <nav class="rail"><div class="av" style="background:#4C8DF6">张</div><div class="ico on">消息</div><div class="ico">通讯</div><div class="ico">日程</div><div class="ico">工作</div></nav>
+  <aside class="list"><div class="search">搜索</div><div class="convs" id="convs"></div></aside>
+  <section class="chat">
+    <header id="head"></header>
+    <div class="msgs" id="msgs"></div>
+    <div class="tips" id="tips" hidden></div>
+    <div class="input" id="inputBox">
+      <div class="bar" id="bar"></div>
+      <div class="rowi"><textarea id="text"></textarea><button class="btn pri" id="send">发送</button></div>
+    </div>
+  </section>
+  <aside class="side" id="side"></aside>
+</div>
+<aside class="drawer" id="drawer"><header><b>幕后：助理每件事做了什么</b><button class="btn" id="closeBack">关闭</button></header><div class="sc" id="back"></div></aside>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/`([^`\n]+)`/g,'$1').replace(/^#+\s*/gm,'');
+const hm=t=>t?t.slice(11,16):'';
+const tm=t=>t?t.slice(5,10).replace('-','/')+' '+t.slice(11,16):'';
+const COLORS=['#F2994A','#56B881','#9B6BDF','#E5708A','#3FA7D6','#D9A441','#6C8AE4','#4DB6AC'];
+const color=s=>COLORS[[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
+const face=n=>n.length>2?n.slice(-2):n.slice(-1);
+const TOOL={list_my_customers:'列出名下客户',read_customer_card:'读客户卡',read_customer_cards:'批量读客户卡',screen_customers:'筛客户',update_customer_card:'更新客户卡',restore_customer_card:'恢复客户卡',
+ submit_draft:'交草稿（过守门）',read_chat_archive:'读聊天记录',read_crm:'读 CRM',read_intel:'读情报库',read_lookup_dictionary:'读查房字典',browse_apartment_site:'打开公寓官网',
+ read_room_sheet:'读网盘房态表',read_room_watch:'读盯房表',read_personal_memory:'读个人记忆',read_decision_log:'读决定记录',read_brief_queue:'读早报队列',update_room_watch:'改盯房表',
+ update_personal_memory:'写个人记忆',propose_region_memory:'提交地区经验',submit_room_snapshot:'交房态快照',suggest_crm_status:'建议改 CRM 状态',schedule_followup:'给自己定跟进',
+ send_to_consultant:'发给顾问（过发件箱）',log_decision:'记一条决定'};
+const WRITE=new Set(['update_customer_card','submit_draft','update_room_watch','update_personal_memory','propose_region_memory','submit_room_snapshot','suggest_crm_status','schedule_followup','send_to_consultant','log_decision']);
+let S=null,cur='bot',role='学生',lastKey='',cust=null,seen=null,hiEv=null,lastMsgKey='';
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200);}
+async function post(name,body){
+  const r=await fetch('/api/'+name,{method:'POST',headers:{'content-type':'application/json','x-console':'1'},body:JSON.stringify(body||{})});
+  const j=await r.json();if(j.error)toast(j.error);await load(true);return j;
+}
+async function load(force){
+  let j;try{j=await (await fetch('/api/state')).json();}catch(e){$('#status').className='st bad';$('#status').textContent='没连上';return;}
+  if(j.error){$('#status').className='st bad';$('#status').textContent=j.error;return;}
+  const key=JSON.stringify(j);S=j;
+  if(cur!=='bot'&&!S.customers.find(c=>c.id===cur))cur='bot';
+  if(seen===null)seen=Math.max(0,...S.outbox.map(o=>o.id));
+  if(key!==lastKey||force){lastKey=key;if(cur!=='bot')await loadCust();render();}
+}
+async function loadCust(){
+  const id=cur,j=await (await fetch('/api/customer?id='+encodeURIComponent(id))).json();j.id=id;cust=j;
+}
+const running=()=>S.events.find(e=>e.status==='处理中');
+const stepNow=e=>{const l=e&&e.live||[];return l.length?(TOOL[l[l.length-1]]||l[l.length-1]):'想怎么做';};
+const draftsOf=id=>S.drafts.filter(d=>d.intent_id===id&&d.status==='待顾问确认'&&d.to_whom!=='对接群');
+const pushed=()=>S.outbox.filter(o=>o.status==='已推送');
+
+function render(){
+  const scn=$('#scn');if(scn.options.length!==S.scenarios.length)scn.innerHTML=S.scenarios.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('');
+  scn.value=S.scenario;
+  $('#clock').textContent=tm(S.now).replace(' ',' 周'+S.weekday+' ')+(S.in_quiet?'（勿扰）':'');
+  document.querySelectorAll('#level button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.level));
+  const run=running(),wait=S.events.filter(e=>e.status==='待处理').length,st=$('#status');
+  if(S.worker_error){st.className='st bad';st.textContent='出错了';}
+  else if(run){st.className='st run';st.textContent='助理在处理 · '+(run.elapsed??0)+' 秒'+(wait?' · 排队 '+wait:'');}
+  else{st.className='st';st.textContent=wait?'排队 '+wait+' 件':'助理空闲';}
+  const step=S.steps[S.played],pb=$('#play');pb.hidden=!step;
+  if(step){pb.textContent='▶ 播放第 '+(S.played+1)+'/'+S.steps.length+' 步';pb.title=(step.tick?'到早报时间，出今天的早报':step.payload);}
+  renderConvs();renderChat();renderSide();renderBack();
+}
+function renderConvs(){
+  const run=running(),P=[],ps=pushed(),last=ps[ps.length-1],unread=cur==='bot'?0:ps.filter(o=>o.id>seen).length;
+  if(cur==='bot')seen=Math.max(seen,0,...S.outbox.map(o=>o.id));
+  P.push(`<div class="conv ${cur==='bot'?'on':''}" data-c="bot"><div class="av" style="background:var(--blue)">助</div><div class="m"><div class="n"><b>顾问助理</b><span>${esc(hm(last&&(last.deliver_at||last.created_at)))}</span></div>
+    <div class="p">${run?'<span class="tag t-blue">处理中</span><i>'+esc(stepNow(run))+'</i>':`<i>${esc(last?(last.kind==='回复'?last.body:last.title||last.body).replace(/[*#\n]/g,' ').slice(0,40):'有事直接说')}</i>`}${unread?`<span class="num">${unread}</span>`:''}</div></div></div>`);
+  const today=S.now.slice(0,10),cs=S.customers.filter(c=>c.msgs).sort((a,b)=>(b.last_msg?.sent_at||'').localeCompare(a.last_msg?.sent_at||''));
+  for(const c of cs){
+    const m=c.last_msg,dn=draftsOf(c.id).length,fresh=m&&m.role!=='顾问'&&m.sent_at.slice(0,10)===today;
+    P.push(`<div class="conv ${cur===c.id?'on':''}" data-c="${esc(c.id)}"><div class="av" style="background:${color(c.name)}">${esc(face(c.name))}</div><div class="m"><div class="n"><b>${esc(m&&m.group_name?m.group_name:c.name)}</b><span>${esc(m?(m.sent_at.slice(0,10)===today?hm(m.sent_at):m.sent_at.slice(5,10).replace('-','/')):'')}</span></div>
+      <div class="p">${dn?'<span class="tag t-blue">草稿</span>':''}${c.hold?'<span class="tag t-bad">停推</span>':''}<i>${esc(m?(m.role==='顾问'?'我：':'')+m.text:'')}</i>${fresh&&cur!==c.id?'<span class="dot"></span>':''}</div></div></div>`);
+  }
+  const rest=S.customers.length-cs.length;if(rest)P.push(`<div class="more">另有 ${rest} 位还没聊过的客户</div>`);
+  $('#convs').innerHTML=P.join('');
+}
+function clip(html){return `<div class="clip">${html}</div><button class="lnk" data-clip>展开</button>`;}
+function botItems(){
+  const it=[],used=new Set();
+  for(const e of S.events){
+    if(e.kind==='顾问吩咐')it.push({t:e.created_at,k:e.id*10,type:'me',text:e.payload});
+    if(e.status==='处理中'){it.push({t:e.created_at,k:e.id*10+1,type:e.kind==='顾问吩咐'?'typing':'bgwork',e});continue;}
+    if(e.status==='待处理')continue;
+    if(e.status==='失败'){it.push({t:e.created_at,k:e.id*10+1,type:'fail',e});continue;}
+    for(const o of (e.detail?.outbox||[])){used.add(o.id);const now=S.outbox.find(x=>x.id===o.id)||o;if(now.status==='已推送')it.push({t:now.deliver_at||now.created_at,k:e.id*10+2,type:'out',o:now,e});}
+  }
+  for(const o of pushed())if(!used.has(o.id))it.push({t:o.deliver_at||o.created_at,k:0,type:'out',o});
+  return it.sort((a,b)=>a.t.localeCompare(b.t)||a.k-b.k);
+}
+function outHtml(o){
+  if(o.kind==='回复')return `<div class="row"><div class="av s" style="background:var(--blue)">助</div><div class="bub">${md(o.body)}</div></div>`;
+  const brief=o.kind==='早报卡';
+  return `<div class="row"><div class="av s" style="background:var(--blue)">助</div><div class="cardmsg ${brief?'brief':'alert'}"><div class="hd">${brief?'今日早报':'即时提醒'}${o.label?' · '+esc(o.label):''}<span style="font-weight:400;color:var(--ink3)">${esc(hm(o.deliver_at||o.created_at))}</span></div>
+    <div class="bd">${o.title?`<div class="ti">${esc(o.title)}</div>`:''}${clip(md(o.body||''))}</div>${o.intent_id?`<div class="ft"><button class="btn pri" data-open="${esc(o.intent_id)}">打开${esc(o.who||'')}的聊天</button></div>`:''}</div></div>`;
+}
+function renderChat(){
+  const box=$('#msgs'),P=[];let key;
+  if(cur==='bot'){
+    $('#head').innerHTML='<b>顾问助理</b><span>你的个人助理 · 有事直接说，或者等它来提醒你</span>';
+    const items=botItems();
+    if(!items.length)P.push('<div class="empty">还没有消息。<br>在下面对助理说一句，或者去左边某位学生的聊天里，模拟他发来一条消息。</div>');
+    for(const x of items){
+      if(x.type==='me')P.push(`<div class="row me"><div class="av s" style="background:#4C8DF6">张</div><div class="bub">${esc(x.text)}</div></div>`);
+      else if(x.type==='typing')P.push(`<div class="row"><div class="av s" style="background:var(--blue)">助</div><div class="bub typing"><span class="dots"><i></i><i></i><i></i></span>${esc(stepNow(x.e))} · ${x.e.elapsed??0} 秒</div></div>`);
+      else if(x.type==='bgwork')P.push(`<div class="sys">助理在后台处理：${esc(x.e.who||'')} ${esc(x.e.kind)} · ${esc(stepNow(x.e))} · ${x.e.elapsed??0} 秒</div>`);
+      else if(x.type==='fail')P.push(`<div class="sys link" data-ev="${x.e.id}"><b>这一件没做成</b>，点开看原因</div>`);
+      else P.push(outHtml(x.o));
+    }
+    const quiet=S.events.filter(e=>e.status==='已处理'&&e.kind!=='顾问吩咐'&&!(e.detail?.outbox||[]).some(o=>(S.outbox.find(x=>x.id===o.id)||o).status==='已推送'));
+    if(quiet.length)P.push(`<div class="sys link" data-ev="${quiet[quiet.length-1].id}">有 ${quiet.length} 件事助理处理了、但没有打扰你　看幕后 ›</div>`);
+    key='bot|'+items.length;
+  }else{
+    const c=S.customers.find(x=>x.id===cur),d=cust&&cust.id===cur?cust:null,g=d&&d.chat.find(m=>m.group_name);
+    $('#head').innerHTML=`<b>${esc(g?g.group_name:c.name)}</b><span>${esc(c.school||'')} · ${esc((c.move_in||'').slice(0,7))} 起租${c.order?' · '+esc(c.order)+' '+esc(c.order_building||''):''}</span>`;
+    const items=[];
+    for(const m of (d?d.chat:[]))items.push({t:m.sent_at,k:m.role==='顾问'?2:0,id:m.id,m});
+    for(const e of S.events.filter(e=>e.intent_id===cur))items.push({t:e.created_at,k:1,id:e.id,e});
+    items.sort((a,b)=>a.t.localeCompare(b.t)||a.k-b.k||a.id-b.id);
+    let day='';
+    for(const x of items){
+      if(x.t.slice(0,10)!==day){day=x.t.slice(0,10);P.push(`<div class="time">${esc(+day.slice(5,7)+'月'+(+day.slice(8,10))+'日')}</div>`);}
+      if(x.m){const m=x.m,me=m.role==='顾问';
+        P.push(`<div class="row ${me?'me':''}"><div class="av s" style="background:${me?'#4C8DF6':m.role==='家长'?'#9B6BDF':m.role==='学生'?color(c.name):'#8A919F'}">${esc(me?'张':m.role==='家长'?'家':m.role==='学生'?face(c.name):m.role[0])}</div><div class="col2"><div class="who">${esc(me?'':(m.name&&m.name!==m.role?m.name:m.role))} ${esc(hm(m.sent_at))}${m.kind!=='文字'?' · '+esc(m.kind):''}</div><div class="bub">${esc(m.text)}</div></div></div>`);}
+      else{const e=x.e,mg=e.merged&&e.merged.length?e.merged.length+1:0;
+        if(e.merged_into)continue;
+        if(e.status==='处理中')P.push(`<div class="sys"><span class="dots" style="vertical-align:middle"><i></i><i></i><i></i></span> 顾问助理正在看${mg?'这 '+mg+' 条消息（连着发的，合成一轮）':'这条消息'} · ${esc(stepNow(e))} · ${e.elapsed??0} 秒</div>`);
+        else if(e.status==='待处理')P.push(`<div class="sys">${S.settling?'先等几秒，看他是不是还要接着发':'在助理的收件箱里排队'}</div>`);
+        else if(e.status==='失败')P.push(`<div class="sys link" data-ev="${e.id}"><b>助理这一件没做成</b>，点开看原因</div>`);
+        else{const dt=e.detail||{},o=(dt.outbox||[]).filter(o=>o.kind!=='回复').map(o=>S.outbox.find(x=>x.id===o.id)||o)[0];
+          const where=o?({'已推送':'已提醒你','侧边栏':'建议在右边侧边栏','排队':'排进下一份早报','等到点':'勿扰结束后提醒你','已出早报':'已进早报'}[o.status]||o.status):'没有打扰你';
+          P.push(`<div class="sys link" data-ev="${e.id}">顾问助理处理完了（${mg?'连着的 '+mg+' 条合成一轮 · ':''}${Math.round(e.seconds||0)} 秒）${(dt.drafts||[]).length?' · 草稿 '+dt.drafts.length+' 条':''}${(dt.blocked||[]).length?' · <b>守门拦下 '+dt.blocked.length+' 次</b>':''}${(dt.card||[]).length?' · 客户卡改 '+dt.card.length+' 处':''} · ${esc(where)}　看幕后 ›</div>`);}
+      }
+    }
+    if(!d)P.push('<div class="empty">读取中…</div>');
+    key=cur+'|'+items.length;
+  }
+  const atBottom=box.scrollHeight-box.scrollTop-box.clientHeight<90,open=new Set([...box.querySelectorAll('.clip.open')].map(e=>e.textContent.slice(0,40)));
+  box.innerHTML=P.join('');
+  fixClips(box,open);
+  if(atBottom||key!==lastMsgKey)box.scrollTop=box.scrollHeight;
+  lastMsgKey=key;
+  const bot=cur==='bot',c=bot?null:S.customers.find(x=>x.id===cur);
+  $('#bar').innerHTML=bot?'':`<span class="tag t-warn">演示</span>替对方发一句：<span class="seg"><button data-role="学生" class="${role==='学生'?'on':''}">${esc(c.name)}</button><button data-role="家长" class="${role==='家长'?'on':''}">家长</button></span><span>顾问要说的话，点右边草稿上的“发送”</span>`;
+  $('#bar').hidden=bot;
+  $('#text').placeholder=bot?'对助理说一句，比如：今天先看谁':'模拟'+c.name+(role==='家长'?'的家长':'')+'发来一句话…';
+  const tips=$('#tips'),show=S.scenario==='free'&&S.tips.length>0;
+  tips.hidden=!show;$('#inputBox').classList.toggle('solo',!show);
+  if(show)tips.innerHTML=S.tips.map(t=>`<button class="tip" data-tip="${esc(t)}" title="${esc(t)}">${esc(t.replace(/^顾问：/,'对助理说：').replace(/^把时间拨到 /,'⏱ '))}</button>`).join('');
+}
+function fixClips(root,open){
+  root.querySelectorAll('.clip').forEach(e=>{const b=e.nextElementSibling;if(open.has(e.textContent.slice(0,40))){e.classList.add('open');b.textContent='收起';}else if(e.scrollHeight<=e.clientHeight+2)b.hidden=true;});
+}
+function draftBox(d){
+  const src=(d.sources||[]).map(s=>`<div class="hint">· ${esc(s.fact||'')} — ${esc(s.source||'')}</div>`).join('');
+  return `<div class="box draft" style="margin-top:6px"><div class="tx">${esc(d.text)}</div><div class="acts"><button class="btn pri" data-draft="${d.id}" data-act="send">发送</button><button class="btn" data-draft="${d.id}" data-act="drop">不用</button><span class="hint">已过守门</span></div>
+    <details><summary>为什么这么写、依据是什么</summary><div class="hint" style="margin-top:4px">${esc(d.reason||'')}</div>${src}</details></div>`;
+}
+function renderSide(){
+  const side=$('#side'),app=$('#app');
+  if(cur==='bot'){app.classList.add('noside');side.hidden=true;return;}
+  app.classList.remove('noside');side.hidden=false;
+  const c=S.customers.find(x=>x.id===cur),d=cust&&cust.id===cur?cust:null,P=[];
+  const tip=S.outbox.filter(o=>o.intent_id===cur&&['侧边栏','排队','已推送','等到点'].includes(o.status)&&o.kind!=='回复').slice(-1)[0];
+  const ds=draftsOf(cur);
+  if(c.hold)P.push('<div class="sec"><div class="box bad">这位客户命中了风险，回访和推荐已停。只转达，不承诺。</div></div>');
+  P.push(`<div class="sec"><h4>助理的建议</h4>${tip?`<div class="box"><b>${esc(tip.title||'')}</b>${tip.label?` <span class="tag t-mute">${esc(tip.label)}</span>`:''}${clip(md(tip.body||''))}</div>`:'<div class="hint">暂时没有。学生发来消息后，助理会把判断放在这里。</div>'}</div>`);
+  P.push(`<div class="sec"><h4>帮你写好的话${ds.length?` <span class="num" style="background:var(--blue)">${ds.length}</span>`:''}</h4>${ds.length?ds.map(draftBox).join(''):'<div class="hint">暂时没有草稿</div>'}</div>`);
+  if(d){
+    const base=S.events.length?S.events[0].created_at:'9999';
+    P.push(`<div class="sec"><h4>客户卡 <span class="hint" style="font-weight:400">每项都带原话</span></h4>${d.fields.length?`<dl class="kv">${d.fields.map(f=>`<dt>${esc(f.label)}</dt><dd><span class="${f.updated_by==='agent'&&f.updated_at>=base?'new':''}">${f.list?f.list.map(esc).join('、'):esc(f.value)}</span>${f.status==='待确认'?' <span class="tag t-warn">待确认</span>':''}${f.quote?`<div class="q">“${esc(f.quote.length>46?f.quote.slice(0,46)+'…':f.quote)}” ${esc(f.speaker)}</div>`:''}</dd>`).join('')}</dl>${d.fields.some(f=>f.updated_by==='agent'&&f.updated_at>=base)?'<div class="hint" style="margin-top:6px">黄色底是助理刚更新的</div>':''}`:'<div class="hint">卡片还是空的</div>'}</div>`);
+  }
+  const open=new Set([...side.querySelectorAll('details[open] summary')].map(e=>e.textContent)),oc=new Set([...side.querySelectorAll('.clip.open')].map(e=>e.textContent.slice(0,40))),sc=side.querySelector('.sc'),top=sc?sc.scrollTop:0;
+  side.innerHTML=`<h3><span class="av s" style="background:var(--blue)">助</span>顾问助理<span style="flex:1"></span><label class="hint" style="font-weight:400" title="勾上以后，这位学生的“学生在等”只更新侧边栏，不另外推送"><input type="checkbox" id="inchat" ${S.in_chat===cur?'checked':''}> 我正开着这个聊天</label></h3><div class="sc">${P.join('')}</div>`;
+  side.querySelectorAll('details').forEach(e=>{if(open.has(e.querySelector('summary').textContent))e.open=true;});
+  fixClips(side,oc);side.querySelector('.sc').scrollTop=top;
+}
+function renderBack(){
+  const P=[],box=$('#back');
+  if(!S.events.length)P.push('<div class="empty">还没有事件</div>');
+  for(const e of S.events.slice().reverse()){
+    const d=e.detail,B=[];
+    B.push(`<div class="ln">${esc(e.payload.length>120?e.payload.slice(0,120)+'…':e.payload)}</div>`);
+    if(e.status==='处理中')B.push(`<div><div class="lab">正在做（${e.elapsed??0} 秒）</div><div class="steps">${(e.live||[]).map(t=>`<span class="step ${WRITE.has(t)?'w':''}">${esc(TOOL[t]||t)}</span>`).join('<span class="ar">→</span>')||'<span class="hint">在读手册、想怎么做</span>'}</div></div>`);
+    if(e.status==='失败')B.push(`<div class="box bad">${esc(e.error||e.result||'')}</div>`);
+    if(e.merged_into)B.push(`<div class="hint">${esc(e.result)}</div>`);
+    if(e.merged&&e.merged.length)B.push(`<div class="hint">同一个人连着发的第 ${e.merged.join('、')} 件也并进了这一轮。</div>`);
+    if(d){
+      if(d.tools.length)B.push(`<div><div class="lab">它按顺序做了这些（蓝色是写入）</div><div class="steps">${d.tools.map(t=>`<span class="step ${t.err?'e':WRITE.has(t.tool)?'w':''}">${esc(TOOL[t.tool]||t.tool)}${t.err?' ✕':''}</span>`).join('<span class="ar">→</span>')}</div></div>`);
+      if(d.blocked.length)B.push(`<div><div class="lab">守门拦下 ${d.blocked.length} 次（顾问看不到这些）</div>${d.blocked.map(b=>`<div class="box bad" style="margin-top:4px">${b.reasons.map(r=>`<div><b>${esc(Array.isArray(r)?r[0]:r)}</b>${Array.isArray(r)&&r[1]?'：'+esc(r[1]):''}</div>`).join('')}${b.text?`<details><summary>被拦下的那一稿</summary><div class="tx">${esc(b.text)}</div></details>`:''}</div>`).join('')}</div>`);
+      if(d.card.length)B.push(`<div><div class="lab">客户卡改了 ${d.card.length} 处</div>${d.card.map(h=>`<div class="ln"><b>${esc(h.label)}</b>：${h.old_value?esc(h.old_value)+' → ':''}${esc(h.new_value)}</div>`).join('')}</div>`);
+      if(d.drafts.length)B.push(`<div><div class="lab">交出草稿 ${d.drafts.length} 条</div>${d.drafts.map(x=>`<div class="ln">发给${esc(x.to_whom)}：${esc(x.text.length>70?x.text.slice(0,70)+'…':x.text)}</div>`).join('')}</div>`);
+      if(d.decisions.length)B.push(`<div><div class="lab">说不说的决定</div>${d.decisions.map(x=>`<div class="ln">想「${esc(x.wanted||'')}」→ 最后「<b>${esc(x.final)}</b>」${x.rule_note?'<div class="hint">规则：'+esc(x.rule_note)+'</div>':''}<div class="hint">${esc(x.reason||'')}</div></div>`).join('')}</div>`);
+      const etc=[...d.memory.map(m=>'记进个人记忆：'+m.text),...d.region.map(m=>'提交地区经验（'+m.status+'）'),...d.timers.map(t=>'给自己定了跟进：'+tm(t.due_at)+' '+t.why),...d.crm.map(c=>'建议把 CRM 状态改成「'+c.to_status+'」，等顾问确认'),...d.snapshots.map(s=>'交了房态快照：'+s.building)];
+      if(etc.length)B.push(`<div><div class="lab">还做了</div>${etc.map(x=>`<div class="ln">${esc(x)}</div>`).join('')}</div>`);
+      if(e.kind!=='顾问吩咐')B.push(`<details><summary>助理的工作小结（顾问看不到）</summary><div class="hint" style="white-space:pre-wrap">${md(e.result||'')}</div></details>`);
+    }
+    const sc={'已处理':'t-ok','处理中':'t-blue','待处理':'t-warn','失败':'t-bad'}[e.status]||'t-mute';
+    P.push(`<div class="evt ${hiEv===e.id?'hi':''}" id="evt${e.id}"><div class="eh"><b>第 ${e.id} 件 · ${esc(e.kind)}</b>${e.who?'<span>'+esc(e.who)+'</span>':''}<span>${esc(tm(e.created_at))}</span><span class="tag ${e.merged_into?'t-mute':sc}">${esc(e.merged_into?'并入第 '+e.merged_into+' 件':e.status)}${e.seconds?' · '+Math.round(e.seconds)+' 秒':''}</span></div><div class="eb">${B.join('')}</div></div>`);
+  }
+  const open=new Set([...box.querySelectorAll('details[open]')].map(e=>e.closest('.evt').id+e.querySelector('summary').textContent)),top=box.scrollTop;
+  box.innerHTML=P.join('');
+  box.querySelectorAll('details').forEach(e=>{if(open.has(e.closest('.evt').id+e.querySelector('summary').textContent))e.open=true;});
+  box.scrollTop=top;
+}
+async function pick(id){cur=id;lastMsgKey='';cust=null;if(id!=='bot')await loadCust();render();$('#text').focus();}
+function openBack(id){hiEv=id||null;renderBack();$('#drawer').classList.add('on');$('#backBtn').classList.add('on');if(id){const e=$('#evt'+id);if(e)e.scrollIntoView({block:'start'});}}
+function closeBack(){$('#drawer').classList.remove('on');$('#backBtn').classList.remove('on');}
+document.addEventListener('click',async ev=>{
+  const t=ev.target;
+  const cv=t.closest('.conv');if(cv){await pick(cv.dataset.c);return;}
+  if(t.dataset.open){await pick(t.dataset.open);return;}
+  if(t.dataset.clip!==undefined){const c=t.previousElementSibling,o=c.classList.toggle('open');t.textContent=o?'收起':'展开';return;}
+  const sl=t.closest('.sys.link');if(sl){openBack(+sl.dataset.ev);return;}
+  if(t.id==='backBtn'){if($('#drawer').classList.contains('on'))closeBack();else openBack(null);return;}
+  if(t.id==='closeBack'){closeBack();return;}
+  if(t.dataset.role){role=t.dataset.role;renderChat();return;}
+  if(t.closest('#level button')){await post('setting',{level:t.closest('button').dataset.v});return;}
+  if(t.dataset.add){await post('clock',{add_minutes:+t.dataset.add});return;}
+  if(t.dataset.to){let d=S.now.slice(0,10),h=t.dataset.to;if(h==='next0830'){const x=new Date(d+'T12:00');x.setDate(x.getDate()+1);d=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');h='08:30';}
+    await post('clock',{now:d+'T'+h});toast('时间拨到了 '+h+(t.dataset.to==='next0830'?'。点“定时器看一眼”让它出早报':''));return;}
+  if(t.id==='tick'){const j=await post('tick');if(j.did)toast(j.did.join('；'));return;}
+  if(t.id==='reset'){if(confirm('把数据恢复到这个场景刚开始的样子？刚才试的都会清掉。')){seen=null;cur='bot';await post('scenario',{id:S.scenario||'free'});}return;}
+  if(t.id==='play'){const st=S.steps[S.played];t.hidden=true;const j=await post('play');if(j.ok&&st){const c=S.customers.find(x=>x.name===st.who);await pick(c&&st.kind!=='顾问吩咐'?c.id:'bot');}return;}
+  if(t.dataset.draft){await post('draft',{id:+t.dataset.draft,action:t.dataset.act});if(t.dataset.act==='send')toast('已发送（模拟的，没有真的发出去）');return;}
+  const tp=t.closest('.tip');if(tp){let s=tp.dataset.tip,m;
+    if((m=s.match(/^把时间拨到 (\d\d:\d\d)，(.*)$/))){await post('clock',{now:S.now.slice(0,10)+'T'+m[1]});s=m[2];}
+    if((m=s.match(/^顾问：(.*)$/))){await pick('bot');$('#text').value=m[1];}
+    else if((m=s.match(/^(学生|家长) (\S+?)：(.*)$/))){role=m[1];const c=S.customers.find(x=>x.name===m[2]);if(c)await pick(c.id);$('#text').value=m[3];}
+    $('#text').focus();return;}
+  if(t.id==='send'){send();return;}
+});
+document.addEventListener('change',async e=>{
+  if(e.target.id==='scn'){const v=e.target.value;if(confirm('换场景会清掉现在的数据，确定吗？')){cur='bot';seen=null;await post('scenario',{id:v});}else e.target.value=S.scenario;}
+  if(e.target.id==='inchat'){await post('setting',{in_chat:e.target.checked?cur:''});}
+});
+$('#text').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send();}});
+async function send(){
+  const text=$('#text').value.trim();if(!text){toast('先写一句话');return;}
+  $('#text').value='';
+  const j=await post('send',cur==='bot'?{as:'顾问',text}:{as:role,who:cur,text});
+  if(!j.ok)$('#text').value=text;
+}
+load(true);setInterval(()=>load(false),2000);
+</script>
+</body>
+</html>

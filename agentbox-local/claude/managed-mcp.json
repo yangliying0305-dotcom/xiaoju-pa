@@ -1,0 +1,40 @@
+{
+  "mcpServers": {
+    "customer-card": {
+      "type": "stdio",
+      "command": "python3",
+      "args": [
+        "/opt/toolkit/customer_card/server.py"
+      ],
+      "env": {
+        "CARD_DB": "/data/consultant.db",
+        "CONSULTANT_ID": "C01",
+        "CARD_NOW": "2027-05-20T10:00"
+      }
+    },
+    "drafts": {
+      "type": "stdio",
+      "command": "python3",
+      "args": [
+        "/opt/toolkit/drafts/server.py"
+      ],
+      "env": {
+        "CARD_DB": "/data/consultant.db",
+        "CONSULTANT_ID": "C01",
+        "CARD_NOW": "2027-05-20T10:00"
+      }
+    },
+    "biz": {
+      "type": "stdio",
+      "command": "python3",
+      "args": [
+        "/opt/toolkit/biz/server.py"
+      ],
+      "env": {
+        "CARD_DB": "/data/consultant.db",
+        "CONSULTANT_ID": "C01",
+        "CARD_NOW": "2027-05-20T10:00"
+      }
+    }
+  }
+}

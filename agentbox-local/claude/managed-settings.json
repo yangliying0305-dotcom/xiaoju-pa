@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "deny": [
+      "WebFetch",
+      "WebSearch",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(rm:*)",
+      "Write",
+      "Edit",
+      "Read(//data/**)",
+      "Bash(sqlite3:*)",
+      "Bash(python3:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__drafts__submit_draft",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /opt/toolkit/gate/gate_hook.py --db /data/consultant.db --consultant C01 --now 2027-05-20T10:00",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

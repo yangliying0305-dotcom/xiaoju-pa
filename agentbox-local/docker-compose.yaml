@@ -1,0 +1,53 @@
+# 顾问助理 · 本地 agentbox 实例（serve 模式：本机 HTTP 接口，不接企微/飞书）
+# 一个 service = 一个信任域。启动：docker compose up -d
+services:
+  consultant:
+    image: ${AGENTBOX_IMAGE:-agentbox:dev}
+    container_name: agentbox-consultant
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    deploy: {resources: {limits: {pids: 512}}}
+    env_file: [./env]
+    environment:
+      AGENTBOX_RUNNER: serve          # 用 agentbox-serve，对外是 POST /v1/runs
+      AGENTBOX_PROFILE: cn            # 容器里装东西走国内镜像源
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:8080:8080"         # 只开在本机
+    volumes:
+      - ./config.toml:/agent/config.toml:ro
+      - ./claude:/etc/claude-code:ro  # 托管层：CLAUDE.md（=AGENTS.md）、skills、权限
+      - ./workspace:/workspace        # 工作区：模拟数据放这里
+      - ../mcp:/opt/toolkit:ro        # MCP 工具代码（只读）
+      - ./data:/data                  # 客户卡数据库，只有 MCP 工具读写
+      - state:/state                  # 会话、记忆
+      - cache:/cache
+
+  # 收件箱 + 定时器 + 分发：每天到早报时间自动叫醒助理出早报，也处理助理给自己定的跟进。
+  # 默认不启动（它每天会自动花一次模型的钱）。要开：docker compose --profile timer up -d pump
+  pump:
+    profiles: [timer]
+    image: ${AGENTBOX_IMAGE:-agentbox:dev}
+    container_name: agentbox-pump
+    restart: unless-stopped
+    init: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    env_file: [./env]                 # 只用里面的 API_TOKEN
+    environment:
+      AGENT_URL: http://consultant:8080
+      CARD_DB: /data/consultant.db
+      CONSULTANT_ID: C01
+      TZ: Asia/Shanghai
+    entrypoint: ["python3", "/opt/toolkit/pump/pump.py", "--loop"]
+    volumes:
+      - ../mcp:/opt/toolkit:ro
+      - ./data:/data
+    depends_on: [consultant]
+
+volumes:
+  state:
+  cache:
